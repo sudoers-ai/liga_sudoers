@@ -1,81 +1,161 @@
+# ==========================================================================
+# Liga Sudoers - do transacional ao dimensional (OLD SCHOOL)
+#
+#   postgres_liga_sudoers      banco TRANSACIONAL (OLTP, 3FN)
+#   postgres_liga_sudoers_dw   banco DIMENSIONAL (DW, star schema)
+#   etl_scripts                Apache Hop (ETL)
+#   metabase / metabase_db     dashboards e o banco interno deles
+#   ferramentas                Python com os simuladores (so sobe quando chamado)
+#
+# As portas ficam so em 127.0.0.1: os bancos usam senha de laboratorio. Se
+# alguma estiver ocupada, troque no arquivo .env (make verificar diz qual).
+# ==========================================================================
+x-fuso: &fuso
+  TZ: America/Sao_Paulo
+
 services:
 
-#### Container para Banco de Dados Transacional e Dimensional
+#### Banco TRANSACIONAL (OLTP)
   # Versao fixa: com "latest", quando sai uma versao nova o PostgreSQL se recusa
   # a abrir os dados gravados pela anterior e o container nao sobe.
-  # Ja usava este repositorio? Leia "Ja usava este repositorio?" no README.
+  # Ja usava este repositorio? Leia docs/atualizar.md
   postgres_liga_sudoers:
     image: postgres:${VERSAO_POSTGRES:-18}
     container_name: postgres_liga_sudoers
     environment:
+      <<: *fuso
       POSTGRES_USER: sudoers
       POSTGRES_PASSWORD: password
       POSTGRES_DB: liga_sudoers
     ports:
-      - "5434:5432"
+      - "127.0.0.1:${PORTA_OLTP:-5434}:5432"
     volumes:
       - pgdata_liga_sudoers:/var/lib/postgresql
-      - ./modelagem/ddl/liga_sudoers.sql:/docker-entrypoint-initdb.d/liga_sudoers.sql
+      - ./modelagem/ddl/liga_sudoers.sql:/docker-entrypoint-initdb.d/liga_sudoers.sql:ro
+      - ./:/repo:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sudoers -d liga_sudoers"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
+#### Banco DIMENSIONAL (DW)
   postgres_liga_sudoers_dw:
     image: postgres:${VERSAO_POSTGRES:-18}
     container_name: postgres_liga_sudoers_dw
     environment:
+      <<: *fuso
       POSTGRES_USER: sudoers
       POSTGRES_PASSWORD: password
       POSTGRES_DB: liga_sudoers_dw
     ports:
-      - "5433:5432"
+      - "127.0.0.1:${PORTA_DW:-5433}:5432"
     volumes:
       - pgdata_liga_sudoers_dw:/var/lib/postgresql
-      - ./modelagem/ddl/liga_sudoers_dw.sql:/docker-entrypoint-initdb.d/liga_sudoers_dw.sql
+      - ./modelagem/ddl/liga_sudoers_dw.sql:/docker-entrypoint-initdb.d/liga_sudoers_dw.sql:ro
+      - ./:/repo:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sudoers -d liga_sudoers_dw"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
-#### Container para ETL's 
-
+#### Container para ETL's (Apache Hop)
+  # Versao fixa: a 2.20 em diante muda regras dos pipelines. O comando copia as
+  # duas conexoes com os bancos para o projeto do Hop antes de abrir a interface.
   etl_scripts:
-    image: apache/hop-web:latest
+    image: apache/hop-web:${VERSAO_HOP:-2.18.1}
     container_name: etl_scripts
     depends_on:
-      - postgres_liga_sudoers
-      - postgres_liga_sudoers_dw
+      postgres_liga_sudoers:
+        condition: service_healthy
+      postgres_liga_sudoers_dw:
+        condition: service_healthy
     ports:
-      - "8080:8080"
-    environment:      
-     - HOP_PROJECT_FOLDER=/files
-     - HOP_PROJECT_NAME=default
+      - "127.0.0.1:${PORTA_HOP:-8080}:8080"
+    environment:
+      <<: *fuso
+      HOP_PROJECT_FOLDER: /files
+      HOP_PROJECT_NAME: default
     volumes:
       - ./etl_sudoers:/files
     working_dir: /files
+    command:
+      - /bin/bash
+      - -c
+      - |
+        CONEXOES=/usr/local/tomcat/webapps/ROOT/config/projects/default/metadata/rdbms
+        mkdir -p "$$CONEXOES" && cp /files/postgres_liga_sudoers*.json "$$CONEXOES"/
+        cd /usr/local/tomcat && exec /bin/bash /tmp/run-web.sh
+    healthcheck:
+      test: ["CMD", "/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
 
 #### Container para Dashboards
-
   metabase:
-    image: metabase/metabase:latest
+    image: metabase/metabase:${VERSAO_METABASE:-v0.65.7.4}
     container_name: metabase
     ports:
-      - "3000:3000"
+      - "127.0.0.1:${PORTA_METABASE:-3000}:3000"
     environment:
+      <<: *fuso
+      JAVA_OPTS: "-Xmx1g"
       MB_DB_TYPE: postgres
       MB_DB_DBNAME: metabase
       MB_DB_PORT: 5432
       MB_DB_USER: metabase
       MB_DB_PASS: metabase
       MB_DB_HOST: metabase_db
+      MB_CHECK_FOR_UPDATES: "false"
+      MB_ANON_TRACKING_ENABLED: "false"
     depends_on:
-      - metabase_db
+      metabase_db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3000/api/health | grep -q ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 40s
 
   metabase_db:
     image: postgres:14
     container_name: metabase_db
     environment:
+      <<: *fuso
       POSTGRES_USER: metabase
       POSTGRES_PASSWORD: metabase
       POSTGRES_DB: metabase
     ports:
-      - "5436:5432"
+      - "127.0.0.1:${PORTA_METABASE_DB:-5436}:5432"
     volumes:
       - metabase_db_data:/var/lib/postgresql/data
-      - ./dashboard/metabase_db/metabase_backup.sql:/docker-entrypoint-initdb.d/metabase_backup.sql
+      - ./dashboard/metabase_db/metabase_backup.sql:/docker-entrypoint-initdb.d/metabase_backup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U metabase -d metabase"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+#### Caixa de ferramentas: simuladores e conferencia. Nao sobe no `up`.
+  ferramentas:
+    build: ./ferramentas
+    image: liga_sudoers/ferramentas
+    profiles: ["ferramentas"]
+    environment:
+      <<: *fuso
+      OLTP_HOST: postgres_liga_sudoers
+      OLTP_PORTA: "5432"
+      DW_HOST: postgres_liga_sudoers_dw
+      DW_PORTA: "5432"
+      METABASE_URL: http://metabase:3000
+      HOP_URL: http://etl_scripts:8080
+    volumes:
+      - ./:/app:ro
+    working_dir: /app
 
 volumes:
   metabase_db_data:

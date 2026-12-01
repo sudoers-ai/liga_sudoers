@@ -1,3 +1,4 @@
+import os
 import sys
 import time 
 
@@ -14,13 +15,17 @@ except:
 
 total_registros = 10
 
+# CICLOS=3 para depois de 3 ciclos; sem ele, roda ate o Ctrl+C
+ciclos = int(os.getenv('CICLOS') or 0)
+
 # Definindo os parâmetros de conexão
 db_config = {
     'dbname': 'liga_sudoers',
     'user': 'sudoers',    
     'password': 'password',
-    'host': 'localhost',
-    'port': '5434'
+    # na sua maquina: localhost:5434. No container (make), vem do ambiente.
+    'host': os.getenv('OLTP_HOST', 'localhost'),
+    'port': os.getenv('OLTP_PORTA', os.getenv('PORTA_OLTP', '5434'))
 }
 
 # Conectando ao banco de dados PostgreSQL
@@ -31,7 +36,9 @@ cursor = conn.cursor()
 
 try:
     # Loop pelos resultados
+    ciclo = 0
     while(True):
+        ciclo += 1
         print('Gerando dados para Streaming.')
         gerar_pessoas(cursor, total_registros)
         conn.commit()
@@ -63,11 +70,16 @@ try:
             conn.commit()
             gera_auditoria(cursor, pedido_id, pessoa, random.random() < 0.05, True)
             conn.commit()
-        # Fechando a conexão
+        if ciclos and ciclo >= ciclos:
+            print(f'Streaming concluído: {ciclo} ciclos.')
+            break
         time.sleep(5)    
 
+except KeyboardInterrupt:
+    print('Streaming interrompido.')
 except Exception as e:
     print(f"Erro ao conectar: {e}")
+    sys.exit(1)
 finally:
     # Fecha a conexão
     if 'conn' in locals() and conn:

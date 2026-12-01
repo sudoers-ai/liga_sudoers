@@ -1,0 +1,4 @@
+# Scripts rodam em Linux, mesmo quando o clone e feito no Windows.
+*.sh text eol=lf
+Makefile text eol=lf
+*.hpl text eol=lf
