@@ -33,10 +33,37 @@
     </hop>
     <hop>
       <from>stg_produtos</from>
+      <to>espera a staging</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>espera a staging</from>
       <to>dim_produtos</to>
       <enabled>Y</enabled>
     </hop>
   </order>
+  <transform>
+    <name>espera a staging</name>
+    <type>BlockingTransform</type>
+    <description>So deixa passar depois que a ultima linha entrou na staging. Sem ele, o INSERT seguinte rodaria antes da carga.</description>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <cache_size>5000</cache_size>
+    <compress>Y</compress>
+    <directory>${java.io.tmpdir}</directory>
+    <pass_all_rows>N</pass_all_rows>
+    <prefix>block</prefix>
+    <attributes/>
+    <GUI>
+      <xloc>512</xloc>
+      <yloc>208</yloc>
+    </GUI>
+  </transform>
   <transform>
     <name>dim_produtos</name>
     <type>ExecSql</type>
@@ -51,15 +78,15 @@
     <arguments>
 </arguments>
     <connection>postgres_liga_sudoers_dw</connection>
-    <execute_each_row>N</execute_each_row>
+    <execute_each_row>Y</execute_each_row>
     <quoteString>N</quoteString>
     <replace_variables>N</replace_variables>
     <set_params>N</set_params>
     <single_statement>Y</single_statement>
-    <sql>INSERT INTO dim_produtos (id, cat_desc, descricao, created_at, updated_at) SELECT * FROM stg_produtos;</sql>
+    <sql>INSERT INTO dim_produtos (id, cat_desc, descricao, created_at, updated_at) SELECT * FROM stg_produtos WHERE NOT EXISTS ( SELECT 1 FROM dim_produtos WHERE dim_produtos.id = stg_produtos.id AND dim_produtos.cat_desc = stg_produtos.cat_desc AND dim_produtos.descricao = stg_produtos.descricao AND dim_produtos.created_at = stg_produtos.created_at AND dim_produtos.updated_at = stg_produtos.updated_at);</sql>
     <attributes/>
     <GUI>
-      <xloc>528</xloc>
+      <xloc>672</xloc>
       <yloc>208</yloc>
     </GUI>
   </transform>

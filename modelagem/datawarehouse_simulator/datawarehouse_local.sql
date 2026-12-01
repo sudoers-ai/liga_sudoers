@@ -175,7 +175,7 @@ WHERE NOT EXISTS (
 INSERT INTO dw.dim_pessoas (id, nome, sexo, dt_nasc, created_at, updated_at)
 SELECT id, nome, sexo, dt_nasc, created_at, updated_at
 FROM (
-    SELECT 1 as id, 'Liga Sudoers' as nome, 'M' as sexo, cast('1985-10-01' as date) as dt_nasc, CAST('2025-01-01' as date) created_at, CAST('2025-01-01' as date) updated_at
+    SELECT 1 as id, 'Liga Sudoers' as nome, 'M' as sexo, cast('1985-10-01' as date) as dt_nasc, CAST('2025-01-01' as date) created_at, CAST('2025-01-10' as date) updated_at
 ) pessoas
 WHERE NOT EXISTS (
     SELECT 1

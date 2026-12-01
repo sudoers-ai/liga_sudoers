@@ -32,8 +32,7 @@ INSERT INTO dim_produtos(id, cat_desc, descricao, created_at, updated_at)
 
 
 -- O processo da fato já é diferente, pois é necessário registrar todo o histórico dos pedidos, e gerenciar chaves de dimensões diferentes. Então é preciso encontrar essas chaves para que seja possível rastrear todas as mudanças no dado. 
--- Por ser uma staging, que armazenará dados temporiamente, faço dessa tabela uma ferramenta para transformar os dados em informação. 
-TRUNCATE stg_pedidos;
+-- A staging (stg_pedidos) já foi carregada pelos COPY do roteiro. Não a esvazie aqui: a fato nasce dela.
 
 -- Na fato, eu armazeno sua chave sk_, dando uma amplitude na dimensão e facilidando uma leitura sobre as mudanças.
 INSERT INTO fato_pedidos(id_pedido, sk_pessoa, sk_produto, dispositivo, geohash, telefone, dt_venda, qtde, valor_unit, total) 
@@ -51,17 +50,12 @@ WHERE NOT EXISTS (
       AND fp.sk_produto = pr.sk_produto
       AND fp.dt_venda = s.dt_venda
       AND fp.total = s.valor_total
-);    
+);
 
-                
--- Para facilitar alguns criam VIEWS, evitando assim reconstruir essa estrura de visão dimensional. 
-SELECT *
-FROM pedidos p
-        INNER JOIN pessoas pes ON pes.id = p.id_pessoa                
-        INNER JOIN auditoria_pedidos a ON a.id_pedido = p.id
-        INNER JOIN itens_pedidos ip 
-            INNER JOIN produtos pr 
-                INNER JOIN categorias c ON c.id = pr.id_categoria
-            ON pr.id = ip.id_produto
-        ON ip.id_pedido = p.id;            
 
+-- Query Analitica buscando as informações em uma modelagem dimensional
+SELECT geohash, cat_desc, EXTRACT(MONTH FROM dt_venda) as mes, avg(COALESCE(valor_unit, 0 )) as media, sum(COALESCE(valor_unit, 0 )) as total
+FROM fato_pedidos fp
+    INNER JOIN dim_produtos dpr ON dpr.sk_produto = fp.sk_produto
+GROUP BY 1, 2, 3, mes
+ORDER BY 1, 3, 2, mes LIMIT 5;
