@@ -52,9 +52,10 @@ Desktop (Settings → Resources).
 ⚠️ Isto **apaga** os bancos e os dashboards:
 
 ```bash
-make limpar
-make subir
+make limpar && make subir
 ```
+
+O `make limpar` mostra o que vai apagar e pede que você digite `APAGAR`.
 
 ---
 

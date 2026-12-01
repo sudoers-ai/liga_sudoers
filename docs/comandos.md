@@ -14,7 +14,7 @@ sempre na **pasta raiz** do repositório.
 | `make status` | `bash scripts/status.sh` (a lista crua: `docker compose ps -a`) |
 | `make conferir e=2` | `bash scripts/conferir.sh 2` |
 | `make derruba` | `docker compose --profile ferramentas down` |
-| `make limpar` | `docker compose --profile ferramentas down -v` (**apaga os dados**) |
+| `make limpar` | `bash scripts/limpar.sh`: mostra o que vai apagar, pede `APAGAR` e roda `docker compose --profile ferramentas down -v` (**apaga os dados**) |
 | `make logs s=metabase` | `docker compose logs -f --tail 80 metabase` |
 | `make consertar` | `docker compose up -d --force-recreate` |
 | `make diagnostico` | `bash scripts/diagnostico.sh` |
