@@ -1,3 +1,4 @@
+import os
 import sys
 
 import psycopg2
@@ -15,8 +16,9 @@ db_config = {
     'dbname': 'liga_sudoers',
     'user': 'sudoers',    
     'password': 'password',
-    'host': 'localhost',
-    'port': '5434'
+    # na sua maquina: localhost:5434. No container (make), vem do ambiente.
+    'host': os.getenv('OLTP_HOST', 'localhost'),
+    'port': os.getenv('OLTP_PORTA', os.getenv('PORTA_OLTP', '5434'))
 }
 
 
@@ -62,6 +64,7 @@ try:
     print('Inserção de dados históricos finalizada.')
 except Exception as e:
     print(f"Erro ao conectar: {e}")
+    sys.exit(1)
 finally:
     # Fecha a conexão
     if 'conn' in locals() and conn:

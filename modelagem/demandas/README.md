@@ -1,4 +1,11 @@
-# Data Modeling
+# 6️⃣ As demandas da diretoria — Data Modeling
+
+> ⬅️ [README principal](../../README.md) · Etapa 6 de 6
+
+> Esta etapa é de **leitura**: nenhum comando muda o ambiente. As demandas abaixo
+> são o ponto de partida da próxima disciplina, o
+> [`jornada_dados_modelagem`](https://github.com/sudoers-ai/jornada_dados_modelagem).
+
 ![Old School](../datawarehouse_simulator/old_school.png "Old School")
 
 Bem-vindo ao Mapa do Engenheiro de Dados, módulo Data Modeling! Este programa prático e desafiador recria situações reais enfrentadas por profissionais da área de dados. Aqui, você aprenderá a construir modelos transacionais e dimensionais, além de desenvolver fluxos de ETL para movimentar dados entre esses dois mundos.
@@ -49,4 +56,14 @@ Caso queria seguir nosso passo a passo iremos fazer as alterações conforme ima
 
 ![Modelagem Proposta](modelagem.png "Modelagem")
 
+---
 
+## ✅ Para fechar
+
+* [ ] Sei dizer o que falta no modelo para responder a cada demanda
+* [ ] `make status` mostra as etapas 1 a 4 com ✅
+* [ ] `make derruba`, para liberar a máquina para a próxima disciplina
+
+---
+
+# ➡️ Continue no [jornada_dados_modelagem](https://github.com/sudoers-ai/jornada_dados_modelagem)

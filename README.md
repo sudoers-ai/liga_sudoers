@@ -75,38 +75,28 @@ A fraude é encontrar no dispositivo da pessoa que fez o pedido. Será considera
 
 ## Estrutura do Projeto
 ```bash
-├─modelagem
-    ├── data_simulator
-    │   ├── `functions.py`: Funções reutilizáveis para manipulação de banco de dados e geração de dados.
-    │   ├── __init__.py
-    │   ├── `liga_sudoers_historico.py`: Gera dados históricos e os insere no banco de dados.
-    │   └── `liga_sudoers_streaming.py`: Gera dados para simulação de streaming de forma contínua.
-    ├── datawarehouse_simulator
-        ├── `datawarehouse_extern.sql`: Gera fluxos para criação do ETL externo
-        ├── `datawarehouse_local.sql`: Gera fluxos para criação do ETL interno        
-    ├───├── ddl
-    │   ├── `liga_sudoers_dw.sql`: Script SQL para criação do banco de dados e tabelas do dimensional.
-    │   ├── `liga_sudoers.sql`: Script SQL para criação do banco de dados e tabelas do transacional.
-    │   └── `modelagem.txt`: Diagrama Entidade Relacionamento que foi desenvolvido usando o [dbdiagram.io](https://dbdiagram.io/)
-    ├── docker-compose.yml: Imagens somente com o PostgreSQL
-    ├── etl_sudoers
-    │   ├── `move_pedidos.hpl`: Pipeline para ETL da tabelas pedidos
-    │   ├── `move_pessoas.hpl`: Pipeline para ETL da tabelas pessoas
-    │   ├── `move_produtos.hpl`: Pipeline para ETL da tabelas produtos
-    │   ├── `postgres_liga_sudoers_dw.json`: Conexão para banco PostgreSQL DataWahouse (OLAP)
-    │   └── `postgres_liga_sudoers.json`: Conexão para banco PostgreSQL Transacional (OLTP)
-    ├── liga_sudoers
-    │   └── .....: Vários arquivos que serão usados para subir as imagens
-    ├── liga_sudoers_dw
-    │   └── .....: Vários arquivos que serão usados para subir as imagens
-    ├── metabase_db
-    │   └── .....: Vários arquivos que serão usados para subir as imagens
-    └── README.md: Detalhes de como executar as etapas 
-├── docker-compose.yml: Imagens para todo o processo do OLD_SCHOOL    
-├── README.md
-├── Desafio - Jornada Engenheiro de Dados: Imagem da jornada do engenheiro de dados
-└── Virada-AWS.excalidraw
+├── Makefile                   # atalhos: make verificar, make status, make conferir e=N
+├── docker-compose.yml         # os 5 serviços
+├── etapas                     # os roteiros, na ordem da trilha
+│   ├── 01_transacional        # as tabelas e o histórico de pedidos
+│   ├── 02_dw_local            # o DW dentro do transacional, com SQL
+│   ├── 03_dw_externo          # o ETL na mão, entre dois servidores
+│   ├── 04_apache_hop          # o ETL com pipelines
+│   └── 05_dashboards          # o Metabase
+├── modelagem
+│   ├── ddl                    # os scripts que criam os dois bancos
+│   ├── datawarehouse_simulator
+│   │   ├── datawarehouse_local.sql    # os comandos da etapa 2
+│   │   └── datawarehouse_extern.sql   # os comandos da etapa 3
+│   └── demandas               # o que a diretoria pediu (a próxima disciplina)
+├── data_simulator             # os geradores de dados (histórico e streaming)
+├── etl_sudoers                # os pipelines do Hop e as conexões com os bancos
+├── dashboard                  # o backup dos dashboards do Metabase
+├── docs                       # checklist, FAQ, comandos, Windows...
+├── scripts e tests            # o que está por trás do make
+└── mer.png                    # o diagrama do transacional
 ```
+
 ## Perfil e responsabilidades
 
 Perfis de profissionais e suas responsabilidades no dia a dia dos processos mostrados.
@@ -148,414 +138,310 @@ Criação de Dashboards
             Definir métricas e KPIs com base nos requisitos de negócios.
             Trabalhar diretamente com as partes interessadas para transformar dados em insights acionáveis.
 
-## Pré-requisitos
+## ✅ Pré-requisitos
 
-- Python 3.x
-- Docker e Docker Compose
-- Biblioteca `psycopg2`
-- Biblioteca `Faker`
+* [ ] **Docker** e **Docker Compose v2** (o comando é `docker compose`, com espaço)
+* [ ] **`make`** — todos os comandos da trilha começam com ele
+* [ ] ~6 GB de RAM livres e ~6 GB de disco para as imagens
 
-### Instalação das dependências:
-```bash
-pip install psycopg2 faker
-```
+> **Você não precisa instalar Python nem biblioteca nenhuma.** Os simuladores
+> rodam dentro de um container.
 
-## Antes de Executar
+### 🪟 Estou no Windows
 
-### Dar permissão de execução
-```bash
-chmod +x modelagem/liga_sudoers/*.sh modelagem/liga_sudoers_dw/*.sh
-```
+Siga primeiro o guia **[Preparando o Windows](./docs/windows.md)**. Ele instala
+o WSL2, o Docker Desktop e o `make`, e baixa o repositório no lugar certo.
 
-### Instalação do Docker Compose
-```bash
-sudo apt update
-sudo apt install docker-compose-plugin
-```
+> ⚠️ No Windows, **todos os comandos da trilha são digitados no terminal do
+> Ubuntu (WSL)**, nunca no PowerShell.
 
-### Verificação da Versão (opcional)
-```bash
-docker compose version
-```
+### 🐧 Estou no Linux ou no Mac
 
-### Parar o PostgreSQL se estiver usando na máquina local (opcional)
-```bash
-sudo systemctl stop postgresql
-```
+Além do Docker, falta só o `make`:
 
-
-## Como Executar
-
-### Iniciar Docker pela primeira vez (somente a primeira vez que rodar o processo)
-```bash
-docker compose up --build
-```
-
-### Iniciar Docker pela segunda vez
-```bash
-docker compose up 
-```
-
-
-### Já usava este repositório? Leia antes do `git pull`
-
-> Está começando agora? Pule esta seção.
-
-Duas coisas mudaram no `docker-compose.yml`:
-
-* **A versão do PostgreSQL agora é fixa (18).** Antes o repositório pegava sempre
-  a mais nova. Quando saía outra versão, o PostgreSQL se recusava a abrir os dados
-  gravados pela anterior.
-* **O Data Warehouse passa a guardar os dados.** Antes eles se perdiam a cada
-  `docker compose down`.
-
-O OLTP continua no mesmo lugar, mas **o DW vai aparecer vazio** depois da
-atualização. Por isso, faça uma cópia antes. Com os containers no ar, na pasta do
-repositório:
-
-**1. Veja a sua versão e anote o primeiro número:**
-```bash
-docker exec postgres_liga_sudoers psql -U sudoers -d liga_sudoers -c "SHOW server_version;"
-```
-
-**2. Guarde uma cópia dos dois bancos:**
-```bash
-docker exec postgres_liga_sudoers pg_dump -U sudoers -d liga_sudoers --clean --if-exists > oltp_salvo.sql
-docker exec postgres_liga_sudoers_dw pg_dump -U sudoers -d liga_sudoers_dw --clean --if-exists > dw_salvo.sql
-```
-
-Confira que os dois arquivos **não estão vazios** antes de continuar:
-```bash
-ls -lh oltp_salvo.sql dw_salvo.sql
-```
-
-**3. Atualize o repositório:**
-```bash
-git pull
-```
-
-**4. Faça o passo da sua versão:**
-
-| A sua versão | O que fazer |
+| Sistema | Como instalar |
 |---|---|
-| **18** | Nada. Vá para o passo 5 |
-| **19** ou mais nova | Diga ao Docker para continuar nela (troque o 19 pela sua): `echo "VERSAO_POSTGRES=19" >> .env` |
-| **17** ou mais antiga | O banco antigo não abre na 18: é preciso recriá-lo e restaurar a cópia. Rode `docker compose down` e depois `docker volume rm liga_sudoers_pgdata_liga_sudoers` (⚠️ **apaga o OLTP antigo**: só rode com o `oltp_salvo.sql` conferido no passo 2) |
+| Ubuntu / Debian | `sudo apt update && sudo apt install make docker-compose-plugin` |
+| Fedora | `sudo dnf install make` |
+| Mac | `xcode-select --install` |
 
-**5. Suba de novo:**
-```bash
-docker compose up -d
-```
+No Mac, dê pelo menos 6 GB de memória ao Docker Desktop (Settings → Resources).
 
-**6. Restaure a cópia do DW:**
-```bash
-docker exec -i postgres_liga_sudoers_dw psql -q -U sudoers -d liga_sudoers_dw < dw_salvo.sql
-```
+### 🔁 Já usava este repositório?
 
-Só se a sua versão era a **17 ou mais antiga**, restaure também o OLTP:
-```bash
-docker exec -i postgres_liga_sudoers psql -q -U sudoers -d liga_sudoers < oltp_salvo.sql
-```
+Leia **[Atualizando o repositório](./docs/atualizar.md)** antes do `git pull`: a
+versão do PostgreSQL mudou, e há um passo a passo para não perder os seus dados.
 
-### 🆘 Já atualizei e o container não sobe
+---
 
-Os dados do OLTP **continuam guardados**. Veja qual versão os gravou:
-```bash
-docker logs postgres_liga_sudoers
-```
+## ▶️ Começando em 5 minutos
 
-Procure a linha `there appears to be PostgreSQL data in` e olhe a pasta que vem
-logo abaixo dela. Siga só o caso que for o seu.
-
-**Caso 1 — a pasta tem um número, como `/var/lib/postgresql/19/docker`.** O número
-é a sua versão (no exemplo, a 19). O DW foi criado vazio na 18 durante a
-atualização, então é preciso removê-lo antes de voltar para a sua versão:
+### 1. Baixe o repositório
 
 ```bash
-docker compose down
-docker volume rm liga_sudoers_pgdata_liga_sudoers_dw
-echo "VERSAO_POSTGRES=19" >> .env
-docker compose up -d
+git clone https://github.com/sudoers-ai/liga_sudoers.git
+cd liga_sudoers
 ```
 
-> ⚠️ O `docker volume rm` **apaga o DW**. Neste caso ele é o DW vazio que a
-> atualização acabou de criar. Se você já carregou dados nele **depois** de
-> atualizar, rode o ETL de novo no fim.
+### 2. Confira se você tem o `make`
 
-Depois rode o ETL para carregar o DW.
+<!-- rodar: shell -->
+```bash
+make --version
+```
 
-**Caso 2 — a pasta é só `/var/lib/postgresql`, sem número.** A sua versão é a **17
-ou mais antiga**. Copie o OLTP com um container temporário:
+Tem que aparecer a versão, em algo como:
+
+```text
+GNU Make 4.3
+```
+
+Se aparecer `make: command not found`: no Windows, você provavelmente está no
+PowerShell (abra o terminal do **Ubuntu**); no Linux ou no Mac, instale com o
+comando da tabela acima.
+
+### 3. Confira o terreno
+
+<!-- rodar: shell -->
+```bash
+make verificar
+```
+
+Ele checa Docker, Compose, portas e memória, e diz em português o que fazer se
+algo estiver errado. Saída esperada:
+
+```
+Conferindo o ambiente
+
+  ✅ Docker respondendo (29.10.1)
+  ✅ Docker Compose v2 (5.8.1)
+  ✅ porta 5434 livre (PostgreSQL transacional)
+  ✅ porta 5433 livre (PostgreSQL dimensional)
+  ✅ porta 8080 livre (Apache Hop)
+  ✅ porta 3000 livre (Metabase)
+  ✅ porta 5436 livre (banco do Metabase)
+  ✅ memória disponível para o Docker: 31 GB
+
+Tudo certo. Próximo passo: make subir
+```
+
+> Se alguma porta estiver ocupada, a mensagem diz qual linha do arquivo `.env`
+> trocar. Não precisa mexer em mais nada.
+
+### 4. Suba o ambiente
+
+<!-- rodar: shell -->
+```bash
+make subir
+```
+
+Na primeira vez ele baixa as imagens (uns 5 GB) e leva alguns minutos. No fim:
+
+```
+...
+  Tudo no ar.
+  Primeira vez? Continue em etapas/01_transacional/README.md
+  Voltando?     make status mostra onde voce parou
+```
+
+### 5. Confira que subiu
+
+<!-- rodar: shell -->
+```bash
+make status
+```
+
+```
+  serviços  5 de 5 prontos
+   ● postgres_liga_sudoers   ● postgres_liga_sudoers_dw   ● etl_scripts   ● metabase_db   ● metabase
+
+  0 ambiente      ✅ transacional responde   ✅ dimensional responde   ✅ Hop responde   ✅ Metabase responde
+  1 transacional  ⬜ histórico
+  2 DW local      ⬜ dimensões   ⬜ staging   ⬜ fato   ⬜ exercício do histórico
+  3 DW externo    ⬜ staging   ⬜ dimensões   ⬜ fato
+  4 Apache Hop    ⬜ movimento novo (streaming)   ⬜ pipelines levaram ao DW
+  5 dashboards    exploração: não deixa rastro (confira por make conferir e=5 e pelo fim do roteiro)
+  6 demandas      leitura: não deixa rastro
+
+  ➡️  Continue na etapa 1 - O transacional e o histórico: etapas/01_transacional/README.md
+  O detalhe de uma etapa, item por item: make conferir e=1   (de 0 a 6)
+```
+
+Leia assim:
+
+* **serviços** — tem que dizer `5 de 5 prontos`, com as bolinhas verdes. Amarela
+  é serviço ainda iniciando: espere um minuto e rode de novo. Vermelha é serviço
+  parado: veja o [❓ FAQ](./docs/faq.md).
+* **as linhas numeradas** são as etapas da trilha. ✅ é o que já está feito e ⬜ o
+  que falta.
+* **a linha com ➡️** diz qual é a próxima etapa e qual roteiro abrir.
+
+Guarde este comando: é com ele que você começa toda aula.
+
+### 6. Confira a etapa
+
+Toda etapa termina com `make conferir e=N`, em que `N` é o número da etapa. A
+preparação do ambiente é a etapa 0:
+
+<!-- rodar: shell -->
+```bash
+make conferir e=0
+```
+
+```
+Conferindo a etapa 0 - Ambiente (README.md)
+
+  ✅ os 5 serviços estão prontos (healthy): postgres_liga_sudoers, postgres_liga_sudoers_dw, etl_scripts, metabase_db, metabase
+  ✅ PostgreSQL transacional (OLTP) responde: 6 tabelas, o schema dw com 4, e o cadastro carregado (9 categorias, 160 produtos, 20 pessoas)
+  ✅ PostgreSQL dimensional (DW) responde: 2 dimensões, 1 fato e 3 tabelas de staging
+  ✅ Apache Hop responde, com as conexões para os dois bancos
+  ✅ Metabase responde e aceita o usuário padrão (contato@sudoers.com.br)
+
+✅ Etapa 0 conferida. Roteiro seguinte: etapas/01_transacional/README.md
+```
+
+Se aparecer um ❌, o texto entre parênteses diz o que fazer.
+
+---
+
+## 🚪 O que subiu
+
+| Serviço | Endereço | Credenciais |
+|---|---|---|
+| PostgreSQL **transacional** (OLTP) | `localhost:5434`, banco `liga_sudoers` | `sudoers` / `password` |
+| PostgreSQL **dimensional** (DW) | `localhost:5433`, banco `liga_sudoers_dw` | `sudoers` / `password` |
+| **Apache Hop** (ETL) | http://localhost:8080 | abre direto |
+| **Metabase** (dashboards) | http://localhost:3000 | `contato@sudoers.com.br` / `*liga01` |
+
+Para entrar nos bancos você não precisa de cliente instalado: `make psql-oltp` e
+`make psql-dw`. Dentro do `psql`, `\dt` lista as tabelas e `\q` sai.
+
+---
+
+## 🗺️ A trilha
+
+**Siga na ordem** — cada etapa termina dizendo para onde ir.
+
+| # | Etapa | O que você faz | A prova de que deu certo |
+|---|---|---|---|
+| 1 | [O transacional e o histórico](./etapas/01_transacional/README.md) | Conhece as 6 tabelas e gera seis meses de pedidos | `make conferir e=1` |
+| 2 | [Modelagem dimensional local](./etapas/02_dw_local/README.md) | Executa, um por um, os comandos do [`datawarehouse_local.sql`](./modelagem/datawarehouse_simulator/datawarehouse_local.sql) | `make conferir e=2` |
+| 3 | [Modelagem dimensional externa](./etapas/03_dw_externo/README.md) | Faz o ETL na mão, entre dois servidores | `make conferir e=3` |
+| 4 | [ETL com o Apache Hop](./etapas/04_apache_hop/README.md) | Faz o mesmo ETL com pipelines | `make conferir e=4` |
+| 5 | [Dashboards](./etapas/05_dashboards/README.md) | Explora os dashboards no Metabase | `make conferir e=5` |
+| 6 | [As demandas da diretoria](./modelagem/demandas/README.md) | Lê o que vem a seguir | — |
+
+Tempo estimado: 3 a 4 horas, que podem ser divididas em várias aulas. O ambiente
+guarda o seu progresso entre uma aula e outra.
+
+---
+
+## 🧭 Onde eu parei? Fiz certo?
+
+Dois comandos acompanham você pela trilha inteira. Eles olham o **estado** do
+ambiente (as tabelas, as linhas, os dashboards), e não o que você digitou. E só
+**leem**: nada é alterado, então pode rodar quantas vezes quiser.
 
 ```bash
-docker compose down
-docker run -d --name resgate -v liga_sudoers_pgdata_liga_sudoers:/var/lib/postgresql/data postgres:17
-sleep 5
-docker exec resgate pg_dump -U sudoers -d liga_sudoers --clean --if-exists > oltp_salvo.sql
-docker rm -f resgate
-ls -lh oltp_salvo.sql
+make status          # onde eu parei?  os serviços e o resumo de cada etapa
+make conferir e=2    # fiz certo?      uma etapa (aqui, a 2), item por item
 ```
 
-Se o `pg_dump` reclamar que o container não está rodando, `docker logs resgate`
-diz com qual versão os dados foram gravados: rode `docker rm -f resgate` e repita
-trocando o `17` por ela.
+### `make status` — onde eu parei?
 
-**Só continue se o `oltp_salvo.sql` não estiver vazio.** Agora recrie o OLTP na 18 e
-restaure a cópia:
+É o comando do começo de cada aula. Este é o de quem terminou a etapa 2:
+
+```
+  serviços  5 de 5 prontos
+   ● postgres_liga_sudoers   ● postgres_liga_sudoers_dw   ● etl_scripts   ● metabase_db   ● metabase
+
+  0 ambiente      ✅ transacional responde   ✅ dimensional responde   ✅ Hop responde   ✅ Metabase responde
+  1 transacional  ✅ histórico (2000 pedidos)
+  2 DW local      ✅ dimensões   ✅ staging   ✅ fato   ✅ exercício do histórico
+  3 DW externo    ⬜ staging   ⬜ dimensões   ⬜ fato
+  4 Apache Hop    ⬜ movimento novo (streaming)   ⬜ pipelines levaram ao DW
+  5 dashboards    exploração: não deixa rastro (confira por make conferir e=5 e pelo fim do roteiro)
+  6 demandas      leitura: não deixa rastro
+
+  ➡️  Continue na etapa 3 - Modelagem dimensional externa: etapas/03_dw_externo/README.md
+  O detalhe de uma etapa, item por item: make conferir e=3   (de 0 a 6)
+```
+
+### `make conferir e=N` — fiz certo?
+
+É o comando do **fim** de cada etapa. Ele mostra um item por linha:
+
+| Símbolo | Quer dizer | O que fazer |
+|---|---|---|
+| ✅ | Está feito e está certo | Nada |
+| ❌ | Falta fazer, ou ficou diferente do esperado | O texto entre parênteses diz qual seção do roteiro resolve. Corrija e confira de novo |
+| ⚠️ | Um lembrete (um passo opcional, um dado que ainda não chegou) | Leia; não impede de seguir |
+
+Por exemplo, quem terminou a etapa 2 e ainda não começou a 3 vê:
+
+```
+Conferindo a etapa 3 - Modelagem dimensional externa (etapas/03_dw_externo/README.md)
+
+  ❌ dim_pessoas tem 0 das 20 pessoas (3.1 e 3.4: levar stg_pessoas e o INSERT na dimensão)
+  ❌ dim_produtos tem 0 dos 160 produtos (3.2 a 3.4: stg_produtos e o INSERT na dimensão)
+  ❌ stg_pedidos e fato_pedidos estão vazias (3.2 e 3.3: os dois COPY)
+
+3 itens a corrigir. O texto entre parênteses diz como resolver. Roteiro desta etapa: etapas/03_dw_externo/README.md
+
+make: *** [Makefile:57: conferir] Error 1
+```
+
+> A última linha, `make: *** [...] Error 1`, aparece sempre que há um ❌. Não é um
+> erro novo: é só o `make` avisando que a conferência não passou.
+
+O que cada conferência olha:
+
+| Comando | O que é conferido |
+|---|---|
+| `make conferir e=0` | os 5 serviços prontos, os dois bancos, o Hop com as conexões e o Metabase |
+| `make conferir e=1` | os pedidos gerados e a coerência entre pedido, itens e auditoria |
+| `make conferir e=2` | o schema `dw` carregado, a soma igual à do transacional e o exercício do histórico |
+| `make conferir e=3` | o banco do DW carregado e a soma igual à do transacional |
+| `make conferir e=4` | o movimento novo levado ao DW pelos pipelines, sem repetição |
+| `make conferir e=5` | todos os gráficos dos dois dashboards rodando |
+| `make conferir e=6` | nada: a etapa é de leitura |
+
+### Voltando para a aula seguinte
+
+1. Na pasta do repositório, suba o ambiente: `make subir`. Os seus dados
+   continuam onde você deixou.
+2. Rode `make status` e leia a linha com ➡️.
+3. Abra o roteiro que ela indica e continue de onde parou. Na dúvida,
+   `make conferir e=N` mostra item por item.
+4. Ao terminar a etapa, rode o `make conferir e=N` dela.
+5. Ao fim da aula, `make derruba` para os containers e **mantém** o seu progresso.
+
+---
+
+## 📚 Material de apoio
+
+* [✅ Checklist do aluno](./docs/checklist.md) — para marcar o que já fez
+* [🔎 Validação por evidências](./docs/validacao_evidencia.md) — como provar que cada etapa funcionou
+* [❓ FAQ de aula](./docs/faq.md) — erros comuns e como resolver
+* [⌨️ Comandos](./docs/comandos.md) — todo `make` e o `docker` equivalente
+* [🪟 Preparando o Windows](./docs/windows.md) — WSL2, Docker Desktop e `make`
+* [🔁 Atualizando o repositório](./docs/atualizar.md) — para quem já usava
+
+---
+
+## 🧰 Comandos do dia a dia
 
 ```bash
-docker volume rm liga_sudoers_pgdata_liga_sudoers
-docker compose up -d
-sleep 15
-docker exec -i postgres_liga_sudoers psql -q -U sudoers -d liga_sudoers < oltp_salvo.sql
+make ajuda          # lista todos os comandos
+make status         # onde eu parei?
+make conferir e=2   # fiz certo? confere uma etapa (aqui, a 2)
+make derruba        # para tudo, MANTENDO os dados (use ao fim da aula)
+make subir          # volta de onde parou
+make limpar         # para tudo e APAGA os dados (recomeça do zero)
+make diagnostico    # relatório completo para mandar ao instrutor
 ```
 
-> ⚠️ O `docker volume rm` **apaga o OLTP antigo**: a partir daí, o que existe é o
-> `oltp_salvo.sql`.
-
-Depois rode o ETL para carregar o DW.
-
-### Validar se as bases de dados foram criadas corretamente
-```bash
-docker exec -it postgres_liga_sudoers psql -U sudoers -d liga_sudoers -c "\dt"
-docker exec -it postgres_liga_sudoers_dw psql -U sudoers -d liga_sudoers_dw -c "\dt"
-```
-
-### Parar o Docker Compose caso esteja rodando
-```bash
-docker compose stop
-```
-
-## Rodando inserção dos dados
-
-### Inserção de dados Históricos
-```bash
-#python3 data_simulator/liga_sudoers_historico.py <qtde_registros> 
-python3 data_simulator/liga_sudoers_historico.py 100
-```
-
-`<qtde_registros>` é 10 por padrão, que é pouco, tente usar algo em torno de 1000 para gerar uma massa grande de dados. 1000 registros podem demorar até 5 minutos para gerar todos os dados. E na execução do ETL pode demorar mais tempo ainda devido a movimentação inicial do histórico, então use esse valor com sabedoria. 
-
-### Inserção de dados Streaming (opcional)
-```bash
-python3 data_simulator/liga_sudoers_streaming.py 1
-```
-
-Esse python roda infinitamente, caso queira finalizá-lo será necessário executar o comando CTRL+C
-
-## Modelagem Dimensional Local
-```bash
-docker exec -it postgres_liga_sudoers bash 
-psql -U sudoers -d liga_sudoers -h postgres_liga_sudoers
-```
-
-Acesse o arquivo [`modelagem/datawarehouse_simulator/datawarehouse_local.sql`](./modelagem/datawarehouse_simulator/datawarehouse_local.sql) e execute os comandos do arquivo dentro do banco OLTP.  
-
-## Modelagem Dimensional Externa
-Vamos agora para o banco OLAP para simular o ETL e a movimentação de dados. 
-
-Os comandos SQL que carregam as dimensões e a fato nesta etapa também estão no arquivo [`modelagem/datawarehouse_simulator/datawarehouse_extern.sql`](./modelagem/datawarehouse_simulator/datawarehouse_extern.sql).
-
-### Apagamos manualmente a tabela stg_pessoas
-```bash
-docker exec -it postgres_liga_sudoers_dw psql -U sudoers -d liga_sudoers_dw -c "TRUNCATE stg_pessoas; TRUNCATE stg_pedidos; TRUNCATE stg_produtos;"
-```
-
-### Vamos logar na máquina origem, com a modelagem transacional
-```bash
-docker exec -it postgres_liga_sudoers bash
-```
-
-Logado na máquina vamos fazer o dump (E) da tabela Pessoa
-
-![Ambiente Transacional](modelagem/datawarehouse_simulator/oltp.png "OLTP")
-
-```bash
-pg_dump -a -U sudoers -d liga_sudoers --table=pessoas > /tmp/pessoas.sql
-```
-
-Verifique que o arquivo /tmp/pessoas.sql possui o nome da tabela pessoas, porém essa tabela não existe na origem. Com isso precisaremos fazer uma leve transformação (T) . 
-
-Fazemos a transformação básica para transmitir o arquivo para o destino
-
-![ETL](modelagem/datawarehouse_simulator/etl.png "ETL")
-
-```bash
-cat /tmp/pessoas.sql | sed s'/pessoas/stg_pessoas/g'  > /tmp/pessoas_transform.sql
-```
-
-
-Enviei o arquivo para o servidor de destino, o servidor de DW irá armazenar a informação enviada na tabela de Staging. Com isso faremos o carregamento do arquivo (L).
-
-![Ambiente Analítco](modelagem/datawarehouse_simulator/olap.png "OLAP")
-
-
-```bash
-psql -U sudoers -d liga_sudoers_dw -h postgres_liga_sudoers_dw < /tmp/pessoas_transform.sql
-```
-- password : `password`
-
-
-### Para produtos e pedidos preciso fazer um ETL um pouco diferente
-É importante que já tenha populado a base com informações iniciais. 
-
-```bash
-psql -U sudoers -d liga_sudoers -h postgres_liga_sudoers -c 'COPY 
-(SELECT p.id, c.descricao, p.descricao, p.created_at, p.updated_at 
-    FROM produtos p INNER JOIN categorias c ON c.id = p.id_categoria) 
-TO STDOUT WITH (FORMAT text);' > /tmp/produtos.sql
-```
-```bash
-psql -U sudoers -d liga_sudoers -h postgres_liga_sudoers -c 'COPY 
-(SELECT p.id AS id_pedido, p.id_pessoa, i.id_produto, a.dispositivo, a.geohash, a.telefone, p.dt_venda, i.qtde, i.valor_total AS valor_unit, p.valor_total 
-        FROM pedidos p 
-            INNER JOIN itens_pedidos i 
-            ON p.id = i.id_pedido 
-            INNER JOIN auditoria_pedidos a 
-            ON p.id = a.id_pedido) 
-    TO STDOUT WITH (FORMAT text);' > /tmp/pedidos.sql
-```
-
-
-### Importa tabela
-```bash
-psql -U sudoers -d liga_sudoers_dw -h postgres_liga_sudoers_dw -c "COPY stg_produtos FROM STDIN;" < /tmp/produtos.sql
-```
-
-```bash
-psql -U sudoers -d liga_sudoers_dw -h postgres_liga_sudoers_dw -c "COPY stg_pedidos FROM STDIN;" < /tmp/pedidos.sql
-```
-
-```bash
-psql -U sudoers -d liga_sudoers_dw -h postgres_liga_sudoers_dw -c "INSERT INTO dim_pessoas (id, nome, sexo, dt_nasc, created_at, updated_at)
-    SELECT id, nome, sexo, dt_nasc, created_at, updated_at
-    FROM stg_pessoas pessoas
-    WHERE NOT EXISTS (
-        SELECT 1
-        FROM dim_pessoas dp
-        WHERE pessoas.id = dp.id
-        AND pessoas.nome = dp.nome
-        AND pessoas.sexo = dp.sexo
-        AND pessoas.dt_nasc = dp.dt_nasc
-        AND pessoas.created_at = dp.created_at
-        AND pessoas.updated_at = dp.updated_at
-    );"
-```
-
-
-```bash
-psql -U sudoers -d liga_sudoers_dw -h postgres_liga_sudoers_dw -c "INSERT INTO dim_produtos(id, cat_desc, descricao, created_at, updated_at) 
-    SELECT p.id, p.cat_desc, p.descricao, p.created_at, p.updated_at 
-    FROM stg_produtos p         
-    WHERE NOT EXISTS (
-        SELECT 1
-        FROM dim_produtos dp
-        WHERE p.id = dp.id
-        AND p.cat_desc = dp.cat_desc
-        AND p.descricao = dp.descricao
-        AND p.created_at = dp.created_at
-        AND p.updated_at = dp.updated_at
-);"
-```
-
-```bash
-psql -U sudoers -d liga_sudoers_dw -h postgres_liga_sudoers_dw -c "INSERT INTO fato_pedidos(id_pedido, sk_pessoa, sk_produto, dispositivo, geohash, telefone, dt_venda, qtde, valor_unit, total) 
-    SELECT s.id_pedido, sk_pessoa, sk_produto, dispositivo, geohash, telefone, dt_venda, qtde, valor_unit, valor_total 
-        FROM stg_pedidos s 
-            INNER JOIN dim_pessoas dp 
-                ON dp.id = s.id_pessoa 
-            INNER JOIN dim_produtos pr 
-                ON pr.id = s.id_produto
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM fato_pedidos
-    WHERE fato_pedidos.id_pedido = s.id_pedido
-      AND fato_pedidos.sk_pessoa = dp.sk_pessoa
-      AND fato_pedidos.sk_produto = pr.sk_produto
-      AND fato_pedidos.dt_venda = s.dt_venda
-      AND fato_pedidos.total = s.valor_total
-);"    
-```
-
-### Query validação modelagm transacional
-```bash
-psql -U sudoers -d liga_sudoers -h postgres_liga_sudoers -c "SELECT geohash, cat_desc, EXTRACT(MONTH FROM dt_venda) as mes, avg(COALESCE(valor_unit, 0 )) as media, sum(COALESCE(valor_unit, 0 )) as total
-FROM ( -- VIEW
-    SELECT c.descricao as cat_desc, *
-    FROM pedidos p            
-            INNER JOIN auditoria_pedidos a ON a.id_pedido = p.id
-            INNER JOIN itens_pedidos ip 
-                INNER JOIN produtos pr 
-                    INNER JOIN categorias c ON c.id = pr.id_categoria
-                ON pr.id = ip.id_produto
-            ON ip.id_pedido = p.id                        
-) fato_pedidos
-GROUP BY 1, 2, 3, mes
-ORDER BY 1, 3, 2, mes LIMIT 5;"
-```
-
-### Query validação modelagem dimensional
-```bash
-psql -U sudoers -d liga_sudoers_dw -h postgres_liga_sudoers_dw -c "SELECT geohash, cat_desc, EXTRACT(MONTH FROM dt_venda) as mes, avg(COALESCE(valor_unit, 0 )) as media, sum(COALESCE(valor_unit, 0 )) as total
-FROM fato_pedidos fp
-    INNER JOIN dim_produtos dpr ON dpr.sk_produto = fp.sk_produto
-GROUP BY 1, 2, 3, mes
-ORDER BY 1, 3, 2, mes LIMIT 5;"
-```
-
-## Rodar Apache Hop
-### Rodar Apache Hop na interface UI
-
-Abra o Apache HOP no Browser antes de mover os arquivos para o diretório de conexões. 
-```bash
-localhost:8080
-ou 
-127.0.0.1:8080
-```
-`user: cluster`
-`password: cluster`
-
-
-### Rodar o ETL na interface UI
-Abra o arquivo move_pessoas, move_produtos ou move_pedidos dentro do `/files` e execute o pipeline. Os arquivos .hpl (pipelines) estão localizados no diretório `/files`, que é a pasta [`etl_sudoers/`](./etl_sudoers) deste repositório. Executar o move_pedidos por último, e executar os processos pelo menos 2 vezes seguidas. 
-
-### Rodar Apache Hop no terminal
-```bash
-docker exec -it etl_scripts bash
-/usr/local/tomcat/webapps/ROOT/hop-run.sh -f /files/move_pessoas.hpl --project default --runconfig local
-/usr/local/tomcat/webapps/ROOT/hop-run.sh -f /files/move_produtos.hpl --project default --runconfig local
-/usr/local/tomcat/webapps/ROOT/hop-run.sh -f /files/move_pedidos.hpl --project default --runconfig local
-# 2x 
-/usr/local/tomcat/webapps/ROOT/hop-run.sh -f /files/move_pessoas_incremental.hpl --project default --runconfig local --parameters REFERENCE_DATE=2025-01-19
-/usr/local/tomcat/webapps/ROOT/hop-run.sh -f /files/move_produtos_incremental.hpl --project default --runconfig local --parameters REFERENCE_DATE=2025-01-19
-/usr/local/tomcat/webapps/ROOT/hop-run.sh -f /files/move_pedidos_incremental.hpl --project default --runconfig local --parameters REFERENCE_DATE=2025-01-19
-
-/usr/local/tomcat/webapps/ROOT/hop-run.sh -f /files/move_pessoas_reprocessamento.hpl --project default --runconfig local --parameters REFERENCE_DATE=2025-01-10
-/usr/local/tomcat/webapps/ROOT/hop-run.sh -f /files/move_produtos_reprocessamento.hpl --project default --runconfig local --parameters REFERENCE_DATE=2025-01-10
-/usr/local/tomcat/webapps/ROOT/hop-run.sh -f /files/move_pedidos_reprocessamento.hpl --project default --runconfig local --parameters REFERENCE_DATE=2025-01-10
-```
-
- Obs.: Por algum motivo, a imagem docker precisa que rode o HOP duas vezes para os dados serem escritos corretamente. (Rode o HOP pelo menos 2 vezes)
-
-
-### Validar o ETL
-```bash
-docker exec -it postgres_liga_sudoers_dw psql -U sudoers -d liga_sudoers_dw -c "SELECT * FROM dim_pessoas LIMIT 5;"
-docker exec -it postgres_liga_sudoers_dw psql -U sudoers -d liga_sudoers_dw -c "SELECT * FROM dim_produtos LIMIT 5;"
-docker exec -it postgres_liga_sudoers_dw psql -U sudoers -d liga_sudoers_dw -c "SELECT * FROM fato_pedidos LIMIT 5;"
-```
-
-## Dashboards
-
-### Criar database
-```bash
-localhost:3000
-ou
-127.0.0.1:3000
-```
-`user: contato@sudoers.com.br`
-`senha: *liga01`
-
+---
 
 ## Contribuição
 
@@ -565,3 +451,6 @@ Contribuições são bem-vindas! Sinta-se à vontade para abrir issues ou enviar
 
 Este projeto está licenciado sob a Licença SUDOERS.
 
+---
+
+# ➡️ Comece em [etapas/01_transacional/README.md](./etapas/01_transacional/README.md)
