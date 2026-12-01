@@ -32,6 +32,7 @@ docker exec -it postgres_liga_sudoers bash
 O prompt muda para algo como `root@3f2a...:/#`. Para não digitar a senha
 (`password`) a cada comando, guarde-a nesta sessão:
 
+<!-- rodar: bash-oltp -->
 ```bash
 export PGPASSWORD=password
 ```
