@@ -1,8 +1,11 @@
 services:
 
 #### Container para Banco de Dados Transacional e Dimensional
+  # Versao fixa: com "latest", quando sai uma versao nova o PostgreSQL se recusa
+  # a abrir os dados gravados pela anterior e o container nao sobe.
+  # Ja usava este repositorio? Leia "Ja usava este repositorio?" no README.
   postgres_liga_sudoers:
-    image: postgres:latest
+    image: postgres:${VERSAO_POSTGRES:-18}
     container_name: postgres_liga_sudoers
     environment:
       POSTGRES_USER: sudoers
@@ -15,7 +18,7 @@ services:
       - ./modelagem/ddl/liga_sudoers.sql:/docker-entrypoint-initdb.d/liga_sudoers.sql
 
   postgres_liga_sudoers_dw:
-    image: postgres:latest
+    image: postgres:${VERSAO_POSTGRES:-18}
     container_name: postgres_liga_sudoers_dw
     environment:
       POSTGRES_USER: sudoers
@@ -24,7 +27,7 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - pgdata_liga_sudoers_dw:/var/lib/postgresql/data_dw
+      - pgdata_liga_sudoers_dw:/var/lib/postgresql
       - ./modelagem/ddl/liga_sudoers_dw.sql:/docker-entrypoint-initdb.d/liga_sudoers_dw.sql
 
 #### Container para ETL's 
