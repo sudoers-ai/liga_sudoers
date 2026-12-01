@@ -161,9 +161,13 @@ Além do Docker, falta só o `make`:
 
 | Sistema | Como instalar |
 |---|---|
-| Ubuntu / Debian | `sudo apt update && sudo apt install make docker-compose-plugin` |
+| Ubuntu / Debian | `sudo apt update && sudo apt install make` |
 | Fedora | `sudo dnf install make` |
 | Mac | `xcode-select --install` |
+
+Se `docker compose version` responder com erro, falta o Compose v2: no Ubuntu,
+`sudo apt install docker-compose-v2`; se o Docker veio do site da Docker,
+`sudo apt install docker-compose-plugin`.
 
 No Mac, dê pelo menos 6 GB de memória ao Docker Desktop (Settings → Resources).
 
