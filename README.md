@@ -62,6 +62,14 @@ A playlist [Data Modeling](https://www.youtube.com/watch?v=Kc-mmy8eMcA&list=PLD3
 - [Data Modeling 09 - Brincando com as ferramentas de BI](https://www.youtube.com/watch?v=BgMohyMNDxo&list=PLD3-a_5KsN3mBrcfHfB8i3erZf_9eqfw8&index=10)  
 - [Data Modeling 10 - Fazendo dashboards analíticos](https://www.youtube.com/watch?v=pW93kToeiUE&list=PLD3-a_5KsN3mBrcfHfB8i3erZf_9eqfw8&index=11)  
 
+**📖 Artigos**
+
+Para ler com calma, no Medium, ou assistir na playlist
+[A História do Bit](https://www.youtube.com/playlist?list=PLN6BLxkzCZuM) (opcional):
+
+- [A importância da modelagem](https://medium.com/@aquino.vale/a-import%C3%A2ncia-da-modelagem-359a7df80d80): Star Schema, Snowflake e Data Vault
+- [Da Tábua de Argila ao Data Vault](https://medium.com/@aquino.vale/cap%C3%ADtulo-4-a-forma-do-conhecimento-da-t%C3%A1bua-de-argila-ao-data-vault-7ab29ea18c50): do registro transacional ao dimensional · [📺 vídeo](https://www.youtube.com/watch?v=N4nfVag-UWY&list=PLN6BLxkzCZuM)
+
 Deixe seu like e comentário nos vídeos do YouTube, isso ajuda e incentiva nosso trabalho.
 
 

@@ -23,8 +23,8 @@ sempre na **pasta raiz** do repositório.
 
 | `make` | Comando equivalente |
 |---|---|
-| `make psql-oltp` | `docker exec -it postgres_liga_sudoers psql -U sudoers -d liga_sudoers` |
-| `make psql-dw` | `docker exec -it postgres_liga_sudoers_dw psql -U sudoers -d liga_sudoers_dw` |
+| `make psql-oltp` | `docker exec -it postgres_liga_sudoers psql -P pager=off -U sudoers -d liga_sudoers` |
+| `make psql-dw` | `docker exec -it postgres_liga_sudoers_dw psql -P pager=off -U sudoers -d liga_sudoers_dw` |
 | `make sql-oltp f=arquivo.sql` | `docker exec -i postgres_liga_sudoers psql -v ON_ERROR_STOP=1 -U sudoers -d liga_sudoers -f /repo/arquivo.sql` |
 | `make sql-dw f=arquivo.sql` | o mesmo, em `postgres_liga_sudoers_dw` |
 

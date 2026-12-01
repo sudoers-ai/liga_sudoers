@@ -12,8 +12,8 @@
 SHELL := /bin/bash
 DC    := docker compose
 FERR  := $(DC) --progress quiet run --rm ferramentas
-PSQL_OLTP := psql -v ON_ERROR_STOP=1 -U sudoers -d liga_sudoers
-PSQL_DW   := psql -v ON_ERROR_STOP=1 -U sudoers -d liga_sudoers_dw
+PSQL_OLTP := psql -P pager=off -v ON_ERROR_STOP=1 -U sudoers -d liga_sudoers
+PSQL_DW   := psql -P pager=off -v ON_ERROR_STOP=1 -U sudoers -d liga_sudoers_dw
 HOP_RUN   := /usr/local/tomcat/webapps/ROOT/hop-run.sh
 SIM       := modelagem/datawarehouse_simulator
 
