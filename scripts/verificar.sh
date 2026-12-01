@@ -37,7 +37,7 @@ if docker compose version >/dev/null 2>&1; then
   ok "Docker Compose v2 ($(docker compose version --short 2>/dev/null))"
 else
   erro "Falta o Docker Compose v2. O comando é 'docker compose' (com espaço), não 'docker-compose'."
-  echo "       Linux: sudo apt install docker-compose-plugin"
+  echo "       Linux: sudo apt install docker-compose-v2 (Docker do Ubuntu) ou docker-compose-plugin (Docker instalado pelo site da Docker)"
 fi
 
 porta_ocupada() {
