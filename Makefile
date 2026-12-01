@@ -60,7 +60,7 @@ derruba:     ## para os containers (MANTEM os dados)
 	$(DC) --profile ferramentas down
 
 limpar:      ## para tudo e APAGA os dados (recomeca do zero)
-	$(DC) --profile ferramentas down -v
+	@SIM=$(SIM) bash scripts/limpar.sh
 
 logs:        ## segue os logs de um servico (make logs s=metabase)
 	@test -n "$(s)" || (echo "uso: make logs s=metabase   (postgres_liga_sudoers, postgres_liga_sudoers_dw, etl_scripts, metabase_db, metabase)" && exit 1)
