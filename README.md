@@ -197,6 +197,87 @@ docker compose up
 ```
 
 
+### Já usava este repositório? Leia antes do `git pull`
+
+> Está começando agora? Pule esta seção.
+
+Duas coisas mudaram no `docker-compose.yml`:
+
+* **A versão do PostgreSQL agora é fixa (18).** Antes o repositório pegava sempre
+  a mais nova. Quando saía outra versão, o PostgreSQL se recusava a abrir os dados
+  gravados pela anterior.
+* **O Data Warehouse passa a guardar os dados.** Antes eles se perdiam a cada
+  `docker compose down`.
+
+O OLTP continua no mesmo lugar, mas **o DW vai aparecer vazio** depois da
+atualização. Por isso, faça uma cópia antes. Com os containers no ar, na pasta do
+repositório:
+
+**1. Veja a sua versão e anote o primeiro número:**
+```bash
+docker exec postgres_liga_sudoers psql -U sudoers -d liga_sudoers -c "SHOW server_version;"
+```
+
+**2. Guarde uma cópia dos dois bancos:**
+```bash
+docker exec postgres_liga_sudoers pg_dump -U sudoers -d liga_sudoers --clean --if-exists > oltp_salvo.sql
+docker exec postgres_liga_sudoers_dw pg_dump -U sudoers -d liga_sudoers_dw --clean --if-exists > dw_salvo.sql
+```
+
+Confira que os dois arquivos **não estão vazios** antes de continuar:
+```bash
+ls -lh oltp_salvo.sql dw_salvo.sql
+```
+
+**3. Atualize o repositório:**
+```bash
+git pull
+```
+
+**4. Faça o passo da sua versão:**
+
+| A sua versão | O que fazer |
+|---|---|
+| **18** | Nada. Vá para o passo 5 |
+| **19** ou mais nova | Diga ao Docker para continuar nela (troque o 19 pela sua): `echo "VERSAO_POSTGRES=19" >> .env` |
+| **17** ou mais antiga | O banco antigo não abre na 18: é preciso recriá-lo e restaurar a cópia. Rode `docker compose down` e depois `docker volume rm liga_sudoers_pgdata_liga_sudoers` (⚠️ **apaga o OLTP antigo**: só rode com o `oltp_salvo.sql` conferido no passo 2) |
+
+**5. Suba de novo:**
+```bash
+docker compose up -d
+```
+
+**6. Restaure a cópia do DW:**
+```bash
+docker exec -i postgres_liga_sudoers_dw psql -q -U sudoers -d liga_sudoers_dw < dw_salvo.sql
+```
+
+Só se a sua versão era a **17 ou mais antiga**, restaure também o OLTP:
+```bash
+docker exec -i postgres_liga_sudoers psql -q -U sudoers -d liga_sudoers < oltp_salvo.sql
+```
+
+> **Já atualizou e o container não sobe?** Os dados continuam guardados. Se
+> `docker logs postgres_liga_sudoers` mostrar `there appears to be PostgreSQL data in`
+> seguido de uma pasta como `/var/lib/postgresql/19/docker`, o número é a sua
+> versão: faça o passo 4 e suba de novo.
+>
+> Se mostrar só `/var/lib/postgresql`, sem número, a sua versão é a **17 ou mais
+> antiga**. Copie o OLTP com um container temporário e siga do passo 4:
+>
+> ```bash
+> docker compose down
+> docker run -d --name resgate -v liga_sudoers_pgdata_liga_sudoers:/var/lib/postgresql/data postgres:17
+> sleep 5
+> docker exec resgate pg_dump -U sudoers -d liga_sudoers --clean --if-exists > oltp_salvo.sql
+> docker rm -f resgate
+> ls -lh oltp_salvo.sql
+> ```
+>
+> Se o `pg_dump` reclamar que o container não está rodando, `docker logs resgate`
+> diz com qual versão os dados foram gravados: troque o `17` por ela. Nesse caso
+> não há cópia do DW: rode o ETL de novo para carregá-lo.
+
 ### Validar se as bases de dados foram criadas corretamente
 ```bash
 docker exec -it postgres_liga_sudoers psql -U sudoers -d liga_sudoers -c "\dt"
