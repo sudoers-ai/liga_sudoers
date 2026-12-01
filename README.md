@@ -257,26 +257,63 @@ Só se a sua versão era a **17 ou mais antiga**, restaure também o OLTP:
 docker exec -i postgres_liga_sudoers psql -q -U sudoers -d liga_sudoers < oltp_salvo.sql
 ```
 
-> **Já atualizou e o container não sobe?** Os dados continuam guardados. Se
-> `docker logs postgres_liga_sudoers` mostrar `there appears to be PostgreSQL data in`
-> seguido de uma pasta como `/var/lib/postgresql/19/docker`, o número é a sua
-> versão: faça o passo 4 e suba de novo.
->
-> Se mostrar só `/var/lib/postgresql`, sem número, a sua versão é a **17 ou mais
-> antiga**. Copie o OLTP com um container temporário e siga do passo 4:
->
-> ```bash
-> docker compose down
-> docker run -d --name resgate -v liga_sudoers_pgdata_liga_sudoers:/var/lib/postgresql/data postgres:17
-> sleep 5
-> docker exec resgate pg_dump -U sudoers -d liga_sudoers --clean --if-exists > oltp_salvo.sql
-> docker rm -f resgate
-> ls -lh oltp_salvo.sql
-> ```
->
-> Se o `pg_dump` reclamar que o container não está rodando, `docker logs resgate`
-> diz com qual versão os dados foram gravados: troque o `17` por ela. Nesse caso
-> não há cópia do DW: rode o ETL de novo para carregá-lo.
+### 🆘 Já atualizei e o container não sobe
+
+Os dados do OLTP **continuam guardados**. Veja qual versão os gravou:
+```bash
+docker logs postgres_liga_sudoers
+```
+
+Procure a linha `there appears to be PostgreSQL data in` e olhe a pasta que vem
+logo abaixo dela. Siga só o caso que for o seu.
+
+**Caso 1 — a pasta tem um número, como `/var/lib/postgresql/19/docker`.** O número
+é a sua versão (no exemplo, a 19). O DW foi criado vazio na 18 durante a
+atualização, então é preciso removê-lo antes de voltar para a sua versão:
+
+```bash
+docker compose down
+docker volume rm liga_sudoers_pgdata_liga_sudoers_dw
+echo "VERSAO_POSTGRES=19" >> .env
+docker compose up -d
+```
+
+> ⚠️ O `docker volume rm` **apaga o DW**. Neste caso ele é o DW vazio que a
+> atualização acabou de criar. Se você já carregou dados nele **depois** de
+> atualizar, rode o ETL de novo no fim.
+
+Depois rode o ETL para carregar o DW.
+
+**Caso 2 — a pasta é só `/var/lib/postgresql`, sem número.** A sua versão é a **17
+ou mais antiga**. Copie o OLTP com um container temporário:
+
+```bash
+docker compose down
+docker run -d --name resgate -v liga_sudoers_pgdata_liga_sudoers:/var/lib/postgresql/data postgres:17
+sleep 5
+docker exec resgate pg_dump -U sudoers -d liga_sudoers --clean --if-exists > oltp_salvo.sql
+docker rm -f resgate
+ls -lh oltp_salvo.sql
+```
+
+Se o `pg_dump` reclamar que o container não está rodando, `docker logs resgate`
+diz com qual versão os dados foram gravados: rode `docker rm -f resgate` e repita
+trocando o `17` por ela.
+
+**Só continue se o `oltp_salvo.sql` não estiver vazio.** Agora recrie o OLTP na 18 e
+restaure a cópia:
+
+```bash
+docker volume rm liga_sudoers_pgdata_liga_sudoers
+docker compose up -d
+sleep 15
+docker exec -i postgres_liga_sudoers psql -q -U sudoers -d liga_sudoers < oltp_salvo.sql
+```
+
+> ⚠️ O `docker volume rm` **apaga o OLTP antigo**: a partir daí, o que existe é o
+> `oltp_salvo.sql`.
+
+Depois rode o ETL para carregar o DW.
 
 ### Validar se as bases de dados foram criadas corretamente
 ```bash
