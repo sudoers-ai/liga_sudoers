@@ -346,6 +346,16 @@ Para entrar nos bancos você não precisa de cliente instalado: `make psql-oltp`
 Tempo estimado: 3 a 4 horas, que podem ser divididas em várias aulas. O ambiente
 guarda o seu progresso entre uma aula e outra.
 
+### 📐 Depois da trilha: Parte 3, Modelagem de Dados
+
+As demandas da etapa 6 viram trabalho na **Parte 3**:
+
+👉 **[sudoers-ai/jornada_dados_modelagem](https://github.com/sudoers-ai/jornada_dados_modelagem)**
+
+Lá a Liga Sudoers volta com o modelo antigo, e você evolui o transacional e o dimensional até responder às
+demandas da diretoria (antifraude, logística e operações), com o ETL em SQL puro e os dashboards que faltam.
+É **autocontido**: sobe com Docker e `make`, nas próprias portas, e não depende deste ambiente.
+
 ---
 
 ## 🧭 Onde eu parei? Fiz certo?
