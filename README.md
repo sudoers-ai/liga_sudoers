@@ -184,16 +184,24 @@ No Mac, dê pelo menos 6 GB de memória ao Docker Desktop (Settings → Resource
 Leia **[Atualizando o repositório](./docs/atualizar.md)** antes do `git pull`: a
 versão do PostgreSQL mudou, e há um passo a passo para não perder os seus dados.
 
+Já baixou em outra pasta e ainda não clicou em **Instalar**? No terminal, crie a pasta com `mkdir -p ~/jornada`, mova o curso com `mv ~/liga_sudoers ~/jornada/` (se você baixou em outro lugar, troque `~/liga_sudoers` por ele) e recarregue a página. Se já clicou, peça ajuda na Recepção da Liga antes de mover.
+
 ---
 
 ## ▶️ Começando em 5 minutos
 
 ### 1. Baixe o repositório
 
+Digite uma linha de cada vez:
+
 ```bash
+mkdir -p ~/jornada
+cd ~/jornada
 git clone https://github.com/sudoers-ai/liga_sudoers.git
 cd liga_sudoers
 ```
+
+É a mesma pasta do botão **Instalar**, então a Jornada reconhece a cópia. Se ela já estiver aberta, recarregue a página.
 
 ### 2. Confira se você tem o `make`
 
