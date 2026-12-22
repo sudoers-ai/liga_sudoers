@@ -184,7 +184,7 @@ No Mac, dê pelo menos 6 GB de memória ao Docker Desktop (Settings → Resource
 Leia **[Atualizando o repositório](./docs/atualizar.md)** antes do `git pull`: a
 versão do PostgreSQL mudou, e há um passo a passo para não perder os seus dados.
 
-Já baixou em outra pasta? Mova a pasta do curso para `~/jornada` e recarregue a página.
+Já baixou em outra pasta e ainda não clicou em **Instalar**? Mova a pasta do curso para `~/jornada` e recarregue a página. Se já clicou, peça ajuda na Recepção da Liga antes de mover.
 
 ---
 
