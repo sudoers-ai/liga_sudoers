@@ -26,7 +26,7 @@ que só você consegue mostrar:
 * **Etapa 2:** que a mesma pergunta usa 5 tabelas no transacional e 2 no
   dimensional, e por que a pessoa 1 tem duas versões.
 * **Etapa 3:** onde estão o E, o T e o L. Como o resultado no DW é o mesmo, a
-  conferência não sabe se quem carregou foi você, à mão, ou o gabarito.
+  conferência não sabe se quem carregou foi você, à mão.
 * **Etapa 4:** para que serve a caixa "espera a staging" e por que `move_pedidos`
   é o último.
 * **Etapa 5:** por que um dashboard muda na hora e o outro só depois da carga.

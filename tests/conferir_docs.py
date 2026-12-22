@@ -11,7 +11,8 @@ O que e conferido:
      comando de la (inclusive os do exercicio comentado) aparece no roteiro;
   2. os INSERT da etapa 3 existem em datawarehouse_extern.sql;
   3. todo `make alvo` citado nos .md existe no Makefile;
-  4. todo link relativo, imagem e ancora do proprio arquivo existe.
+  4. todo link relativo, imagem e ancora do proprio arquivo existe;
+  5. o gabarito (alvos, arquivos e oferta) nao voltou ao repositorio publico.
 """
 import os
 import re
@@ -92,6 +93,21 @@ def ancora(titulo):
     return re.sub(r"[^\w\- ]", "", titulo).replace(" ", "-")
 
 
+def conferir_sem_gabarito():
+    """O gabarito e privado: nem os alvos, nem os arquivos, nem a oferta podem voltar."""
+    for pasta, subpastas, nomes in os.walk(RAIZ):
+        subpastas[:] = [s for s in subpastas if s not in (".git", ".venv", "__pycache__")]
+        for nome in sorted(subpastas + nomes):
+            rel = os.path.relpath(os.path.join(pasta, nome), RAIZ)
+            if "gabarito" in nome.lower():
+                erros.append("%s: arquivo de gabarito no publico" % rel)
+            elif nome in nomes and nome.endswith((".md", ".py", ".sh")) and not rel.startswith("tests"):
+                if "make gabarito" in ler(rel):
+                    erros.append("%s: oferece `make gabarito`" % rel)
+    for alvo in re.findall(r"^(gabarito[\w-]*):", ler("Makefile"), re.M):
+        erros.append("Makefile: o alvo `make %s` voltou ao publico" % alvo)
+
+
 def conferir_links():
     n = 0
     for caminho in arquivos_md():
@@ -114,6 +130,7 @@ def conferir_links():
 
 
 def main():
+    conferir_sem_gabarito()
     print("  SQL da etapa 2 x datawarehouse_local.sql ... %d comandos" % conferir_local())
     print("  INSERT da etapa 3 x datawarehouse_extern ... %d" % conferir_externo())
     print("  comandos make citados nos .md .............. %d" % conferir_make())

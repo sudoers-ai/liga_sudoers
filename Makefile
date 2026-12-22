@@ -22,7 +22,7 @@ $(shell [ -f .env ] || cp .env.example .env 2>/dev/null)
 
 .PHONY: ajuda verificar subir status conferir derruba limpar logs consertar diagnostico \
         psql-oltp psql-dw sql-oltp sql-dw historico streaming hop \
-        gabarito-dw-local gabarito-dw-externo reset-dw-local reset-dw
+        reset-dw-local reset-dw
 
 ajuda:  ## mostra esta ajuda
 	@echo ""
@@ -106,14 +106,7 @@ hop:         ## roda os 3 pipelines do Hop no terminal (pessoas, produtos, pedid
 	done
 	@echo "✅ pipelines concluidos."
 
-# ----------------------------------------------------------------- gabaritos
-gabarito-dw-local:   ## aplica a RESPOSTA da etapa 2 (datawarehouse_local.sql)
-	@docker exec -i postgres_liga_sudoers $(PSQL_OLTP) -q -o /dev/null -f /repo/$(SIM)/datawarehouse_local.sql
-	@echo "✅ DW local carregado."
-
-gabarito-dw-externo: ## aplica a RESPOSTA da etapa 3 (o ETL manual inteiro)
-	@bash scripts/gabarito_dw_externo.sh
-
+# ----------------------------------------------------------------- recomeços
 reset-dw-local: ## esvazia o DW local, schema dw (APAGA os dados dele)
 	@docker exec -i postgres_liga_sudoers $(PSQL_OLTP) -q -c "TRUNCATE dw.fato_pedidos, dw.dim_pessoas, dw.dim_produtos, dw.stg_pedidos RESTART IDENTITY CASCADE;"
 	@echo "✅ DW local vazio. Refaca a etapa 2."

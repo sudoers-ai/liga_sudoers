@@ -358,7 +358,8 @@ de novo: o comando só **lê** o ambiente.
 | `INSERT 0 0` na fato | A staging ou as dimensões estão vazias | Confira os `COPY` (3.3) e os dois primeiros `INSERT` (3.4) |
 | A staging ficou com o dobro de linhas | Os `COPY` rodaram duas vezes | Rode o `TRUNCATE` (3.1) e recomece a etapa |
 | Baguncei tudo | — | `make reset-dw` esvazia o DW, e você refaz a etapa |
-| Quero ver pronto | — | `make gabarito-dw-externo` faz o ETL inteiro |
+
+🧭 **Travou?** Não há gabarito para baixar: os tokens de conhecimento vêm do que você mesmo resolve. Leia o «Se algo deu errado» da etapa, rode `make conferir e=3` para ver o que falta e peça ajuda na **Recepção** da Liga (o grupo em que você entra pelo link que o Cogno te envia no privado ao entrar na Liga): cole essa saída e marque o Oráculo. Os colegas ajudam, e o Cogno responde com uma dica enigmática, nunca com a resposta pronta.
 
 Mais em [docs/faq.md](../../docs/faq.md).
 

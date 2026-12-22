@@ -62,12 +62,10 @@ python3 data_simulator/liga_sudoers_historico.py 100
 |---|---|
 | `make hop` | `docker exec etl_scripts /usr/local/tomcat/webapps/ROOT/hop-run.sh -f /files/move_pessoas.hpl --project default --runconfig local` (e os outros dois) |
 
-## Gabaritos e recomeços
+## Recomeços
 
 | `make` | O que faz |
 |---|---|
-| `make gabarito-dw-local` | Roda o `datawarehouse_local.sql` inteiro no transacional |
-| `make gabarito-dw-externo` | Faz o ETL da etapa 3 inteiro |
 | `make reset-dw-local` | Esvazia o schema `dw`. **Apaga os dados dele** |
 | `make reset-dw` | Esvazia o banco do DW. **Apaga os dados dele** |
 
