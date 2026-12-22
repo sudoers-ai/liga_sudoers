@@ -108,16 +108,19 @@ GNU Make 4.3
 
 ## Passo 4 — Baixar o repositório no lugar certo
 
-No terminal do Ubuntu:
+No terminal do Ubuntu, uma linha de cada vez:
 
 ```bash
-cd ~
+mkdir -p ~/jornada
+cd ~/jornada
 git clone https://github.com/sudoers-ai/liga_sudoers.git
 cd liga_sudoers
 ```
 
+É a mesma pasta do botão **Instalar**, então a Jornada reconhece a cópia. Se ela já estiver aberta, recarregue a página.
+
 > ⚠️ **Clone dentro do Linux (`~`), e não numa pasta do Windows
-> (`/mnt/c/...`).** O `cd ~` da primeira linha existe para isso. O Docker
+> (`/mnt/c/...`).** O `cd ~/jornada` existe para isso. O Docker
 > fica muito mais lento quando lê arquivos que estão no disco do Windows, e
 > os finais de linha podem quebrar os scripts.
 
@@ -152,12 +155,12 @@ aberto, outro para os comandos `make`). Abra outro Ubuntu pelo menu Iniciar,
 ou uma nova aba no Windows Terminal, e entre na pasta:
 
 ```bash
-cd ~/liga_sudoers
+cd ~/jornada/liga_sudoers
 ```
 
 **Ao fim da aula.** `make derruba` para os containers e mantém o seu
 progresso. Na próxima aula: abra o Docker Desktop, abra o Ubuntu,
-`cd ~/liga_sudoers` e `make subir`.
+`cd ~/jornada/liga_sudoers` e `make subir`.
 
 ---
 
@@ -170,8 +173,8 @@ progresso. Na próxima aula: abra o Docker Desktop, abra o Ubuntu,
 | `The command 'docker' could not be found in this WSL 2 distro` | A integração com o WSL está desligada | Passo 2, item 4 |
 | `wsl --install` não é reconhecido | Windows desatualizado | Rode o Windows Update e tente de novo |
 | Erro de virtualização ao instalar o WSL ou o Docker | A virtualização está desligada no BIOS/UEFI | Ligue *Intel VT-x* ou *AMD-V* (ou *SVM*) no BIOS do computador |
-| Tudo muito lento | O repositório está em `/mnt/c/...` | Rode `pwd`. Se o caminho começar com `/mnt/`, clone de novo dentro de `~` (passo 4) |
-| `$'\r': command not found` ou `bad interpreter` | Os arquivos foram baixados com final de linha do Windows | Clone de novo **pelo terminal do Ubuntu**, dentro de `~` |
+| Tudo muito lento | O repositório está em `/mnt/c/...` | Rode `pwd`. Se o caminho começar com `/mnt/`, clone de novo dentro de `~/jornada` (passo 4) |
+| `$'\r': command not found` ou `bad interpreter` | Os arquivos foram baixados com final de linha do Windows | Clone de novo **pelo terminal do Ubuntu**, dentro de `~/jornada` |
 | O computador fica sem memória | O WSL usa, por padrão, até metade da RAM | Feche o que não estiver usando. Com 8 GB de RAM a trilha roda, mas o Metabase demora a abrir |
 | `http://localhost:3000` não abre no navegador | O Metabase ainda está subindo, ou o Docker foi fechado | `make status`. Espere aparecer `5 de 5 prontos` |
 
