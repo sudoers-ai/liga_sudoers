@@ -572,7 +572,8 @@ de novo: o comando só **lê** o ambiente.
 | `violates foreign key constraint "fk_pessoa"` na 2.6 | As suas versões da pessoa 1 não são a 21 e a 22 | Veja as suas com `SELECT sk_pessoa, nome FROM dw.dim_pessoas WHERE id = 1;` e troque o 21 e o 22 por elas |
 | Colei as vendas da 2.6 mais de uma vez | Elas repetiram na fato | `DELETE FROM dw.fato_pedidos WHERE dispositivo = 'dispositivo';` e cole uma vez só |
 | Baguncei tudo | — | `make reset-dw-local` esvazia o schema `dw`, e você refaz a etapa |
-| Quero ver pronto | — | `make gabarito-dw-local` roda o arquivo inteiro (sem o exercício da 2.6) |
+
+🧭 **Travou?** Não há gabarito para baixar: os tokens de conhecimento vêm do que você mesmo resolve. Leia o «Se algo deu errado» da etapa, rode `make conferir e=2` para ver o que falta e peça ajuda na **Recepção** da Liga (o grupo em que você entra pelo link que o Cogno te envia no privado ao entrar na Liga): cole essa saída e marque o Oráculo. Os colegas ajudam, e o Cogno responde com uma dica enigmática, nunca com a resposta pronta.
 
 Mais em [docs/faq.md](../../docs/faq.md).
 
